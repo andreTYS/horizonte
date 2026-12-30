@@ -1,0 +1,56 @@
+@startuml paquetes
+!include estilo.iuml
+title Diagrama de paquetes · HORIZONTE
+top to bottom direction
+package "App móvil (Android · Capacitor / PWA)" as APP {
+  package "Presentación" as P {
+    [main.js · pantallas y flujo] as main
+    [landing.js · inicio]
+    [docente.js · panel docente]
+    [ayuda.js · guía «?»]
+  }
+  package "Lógica del juego" as L {
+    [sim.js · simulación por días]
+    [recompensas.js · créditos]
+    [evaluacion.js · pruebas]
+  }
+  package "Gráficos 3D / 2D" as G {
+    [mundo3d.js · clase Mundo]
+    [terreno3d.js]
+    [viaje3d.js · despegue]
+    [globo3d.js]
+    [vestidor3d.js · astronauta3d.js]
+    [escena.js · vista 2D]
+  }
+  package "Multimedia" as M {
+    [sonido.js · música]
+    [voz.js · narración]
+  }
+  package "Servicios" as S {
+    [i18n.js · idiomas]
+    [accesibilidad.js]
+    [api.js · cliente HTTP]
+  }
+  package "Datos locales" as D {
+    [misiones · nasa · juego · evaluación (JSON)]
+    [localStorage · progreso]
+  }
+  package "Offline" as O {
+    [sw.js · service worker]
+    [manifest · precache]
+  }
+}
+package "Servidor (VPS · Docker)" as SRV {
+  [server.mjs · API REST]
+  database "SQLite" as db
+}
+cloud "NASA DONKI" as NASA
+P ..> L : usa
+P ..> G : dibuja
+P ..> M : reproduce
+P ..> S : usa
+L ..> D : lee y guarda
+O ..> D : guarda en caché
+S ..> SRV : HTTPS
+SRV ..> NASA : HTTPS
+@enduml

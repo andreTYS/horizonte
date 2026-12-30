@@ -1,0 +1,64 @@
+@startuml casos-de-uso
+!include estilo.iuml
+left to right direction
+title Diagrama de casos de uso · HORIZONTE
+actor "Estudiante\n(7–12 años)" as E
+actor "Docente" as D
+actor "API DONKI\n(NASA)" as N <<sistema externo>>
+rectangle "App móvil HORIZONTE" {
+  usecase "Unirse a un aula\n(QR o código + nombre)" as UC1
+  usecase "Jugar el Episodio 0\nguiado" as UC2
+  usecase "Elegir misión" as UC3
+  usecase "Diseñar la base\n(módulos y peso)" as UC4
+  usecase "Predecir el resultado" as UC5
+  usecase "Avanzar días" as UC6
+  usecase "Simular el día\n(recursos y eventos)" as UC7
+  usecase "Tomar decisiones diarias\n(refugio, ración)" as UC8
+  usecase "Ver cadena de causas\nde la falla" as UC9
+  usecase "Rebobinar con\nel Cronoscopio" as UC10
+  usecase "Rediseñar la base" as UC11
+  usecase "Ganar créditos\ne insignias" as UC12
+  usecase "Personalizar\ntripulación" as UC13
+  usecase "Consultar ayuda «?»" as UC14
+  usecase "Rendir prueba inicial\ny final" as UC15
+  usecase "Escribir bitácora" as UC16
+  usecase "Configurar idioma\ny accesibilidad" as UC17
+  usecase "Crear aula con\nclave propia" as UC20
+  usecase "Ingresar al panel\ndocente" as UC21
+  usecase "Compartir QR\ndel aula" as UC22
+  usecase "Pausar el aula" as UC23
+  usecase "Ver resultados\n(pruebas, predicciones,\nbitácoras)" as UC24
+  usecase "Exportar a CSV" as UC25
+  usecase "Probar aula de\ndemostración" as UC26
+  usecase "Obtener eventos\nsolares reales" as UC30
+}
+E --> UC1
+E --> UC2
+E --> UC3
+E --> UC4
+E --> UC5
+E --> UC6
+E --> UC8
+E --> UC13
+E --> UC14
+E --> UC15
+E --> UC16
+E --> UC17
+UC6 ..> UC7 : <<include>>
+UC9 ..> UC6 : <<extend>>\n(si un recurso llega a 0)
+UC10 ..> UC6 : <<extend>>
+UC11 ..> UC9 : <<extend>>
+UC12 ..> UC6 : <<extend>>\n(misión cumplida)
+UC2 ..> UC14 : <<include>>
+D --> UC20
+D --> UC21
+D --> UC22
+D --> UC23
+D --> UC24
+D --> UC25
+D --> UC26
+D --> UC14
+UC21 ..> UC20 : <<extend>>
+UC30 <-- N
+UC7 ..> UC30 : <<include>>
+@enduml

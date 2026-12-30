@@ -1,0 +1,172 @@
+@startuml clases
+!include estilo.iuml
+title Diagrama de clases · HORIZONTE
+hide empty members
+skinparam classAttributeIconSize 0
+package "Juego" {
+class Mision {
+  +id: String
+  +titulo: String
+  +lugar: String
+  +planeta: String
+  +tripulacion: int
+  +dias: int
+  +presupuesto_t: double
+  +limite_dosis_msv: double
+  +objetivo_ciencia: int
+}
+class Evento {
+  +dia: int
+  +tipo: String
+  +texto: String
+  +url: String
+}
+class ConfiguracionBase {
+  +panel: int
+  +bateria: int
+  +reactor: boolean
+  +reciclador: boolean
+  +invernadero: boolean
+  +blindaje: int
+  +o2: double
+  +agua: double
+  +comida: double
+  +masa(): double
+}
+class EstadoDia {
+  +dia: int
+  +energia: double
+  +o2: double
+  +agua: double
+  +comida: double
+  +dosis: double
+  +salud: double
+  +ciencia: double
+  +terminado: boolean
+}
+class Decision {
+  +refugio: boolean
+  +racion: boolean
+  +invernadero: boolean
+}
+class RegistroDia {
+  +dia: int
+  +luz: boolean
+  +produccion: double
+  +demanda: double
+  +apagados: String[]
+}
+class Simulador <<sim.js>> {
+  +configInicial(m: Mision): ConfiguracionBase
+  +crearEstado(m, c): EstadoDia
+  +paso(e: EstadoDia, m, d: Decision): EstadoDia
+  +resultado(e, m): Resultado
+  +analizarFalla(motivo, historial): AnalisisFalla
+  +simular(m, c): Resultado
+}
+class AnalisisFalla {
+  +titulo: String
+  +cadena: String[]
+  +consejo: String
+  +arreglo: String
+}
+class Partida {
+  +prediccion: String
+  +rebobinados: int
+  +avanzar(dias: int)
+  +rebobinar(dia: int)
+  +redisenar()
+}
+class DatoNASA {
+  +clave: String
+  +valor: double
+  +unidad: String
+  +fuente: String
+  +url: String
+}
+}
+package "Estudiante" {
+class Jugador {
+  +nombre: String
+  +aula: String
+}
+class Recompensas <<recompensas.js>> {
+  +creditos: int
+  +desbloqueados: String[]
+  +insignias: String[]
+  +calcularRecompensa(p): int
+  +comprar(id: String): boolean
+  +nuevasInsignias(): String[]
+}
+class Tripulante {
+  +nombre: String
+  +traje: String
+  +parche: String
+  +accesorio: String
+}
+class Evaluacion <<evaluacion.js>> {
+  +tipo: String
+  +puntaje: int
+  +maximo: int
+  +nivel: String
+  +puntuarPrueba(respuestas): int
+  +ganancia(inicial, final): double
+  +puntuarRubrica(respuestas): Nivel
+}
+}
+package "Aula y servidor" {
+class Aula {
+  +codigo: String
+  -claveCifrada: String
+  +pausa: boolean
+  +mensaje: String
+}
+class Docente {
+  +crearAula(codigo, clave): Aula
+  +verResultados(aula): Resultados
+  +pausar(aula, mensaje)
+  +exportarCSV()
+}
+class ApiCliente <<api.js>> {
+  +enviarPartida(p)
+  +enviarEvaluacion(e)
+  +guardarProgreso(aula, nombre, datos)
+  +leerProgreso(aula, nombre)
+  +estadoAula(aula)
+}
+class ServidorAPI <<server.mjs>> {
+  +POST /api/clase
+  +GET /api/resultados
+  +POST /api/aula
+  +POST/GET /api/progreso
+  +GET /api/donki
+}
+}
+package "Presentación 3D" {
+class Mundo <<mundo3d.js>> {
+  +actualizar(o)
+  +resaltar(tipo)
+  +vista(modo)
+  +irA(punto)
+  +pausar()
+  +reanudar()
+}
+}
+Mision "1" *-- "0..*" Evento
+Partida "1" --> "1" Mision : juega
+Partida "1" *-- "1" ConfiguracionBase
+Partida "1" *-- "1..*" EstadoDia : historial
+Partida "1" *-- "0..*" RegistroDia
+Partida ..> Simulador : usa
+Simulador ..> DatoNASA : usa
+Simulador ..> Decision
+Simulador ..> AnalisisFalla : crea
+Jugador "1" --> "0..*" Partida
+Jugador "1" *-- "1" Recompensas
+Jugador "1" *-- "4" Tripulante
+Jugador "1" --> "0..3" Evaluacion
+Jugador "0..*" --> "0..1" Aula : pertenece
+Docente "1" --> "1..*" Aula : administra
+ApiCliente ..> ServidorAPI : HTTPS
+Partida ..> Mundo : se dibuja en
+@enduml
